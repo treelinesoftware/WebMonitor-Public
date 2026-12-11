@@ -360,7 +360,7 @@ $user = require_login_page();
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=62" />
+<link rel="stylesheet" href="assets/style.css?v=63" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body class="role-<?= $user['role'] === 'admin' ? 'admin' : 'viewer' ?> cols-<?= htmlspecialchars($user['prefs']['columns'], ENT_QUOTES) ?>">
@@ -654,7 +654,7 @@ $user = require_login_page();
           <button type="button" class="settings-nav-item" data-panel="homeassistant" data-desc="Link WebMonitor to Home Assistant.">Home Assistant</button>
         </div>
         <a class="settings-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
-          <img src="assets/brand-logo.jpg" alt="" width="20" height="23" />
+          <img src="assets/maker-mark.svg" alt="" width="22" height="22" />
           <span>WebMonitor <?= htmlspecialchars(app_version(), ENT_QUOTES) ?><br />by Treeline Software</span>
         </a>
       </nav>
@@ -1054,7 +1054,7 @@ function h(string $s): string {
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=9" />
+<link rel="stylesheet" href="assets/style.css?v=10" />
 </head>
 <body class="login-page">
 <main class="login-box">
@@ -1080,7 +1080,7 @@ function h(string $s): string {
   </form>
 <?php endif; ?>
   <a class="login-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
-    <img src="assets/brand-logo.jpg" alt="" width="22" height="25" /> by Treeline Software
+    <img src="assets/maker-mark.svg" alt="" width="24" height="24" /> by Treeline Software
   </a>
 </main>
 </body>
@@ -7740,40 +7740,6 @@ yAcZqJrIQ+CtXHWOvx+4L9g3xWYH36FAPU1BzcrxDYoPwz8liP/O/wEF5IS/Sw7VOQAAAABJRU5E
 rkJggg==
 WEBMON_FILE_EOF
 
-mkdir -p "$(dirname "$APP_DIR/assets/brand-logo.jpg")"
-base64 -d > "$APP_DIR/assets/brand-logo.jpg" <<'WEBMON_FILE_EOF'
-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
-CgUH/9k=
-WEBMON_FILE_EOF
-
 mkdir -p "$(dirname "$APP_DIR/assets/configbackup.js")"
 cat > "$APP_DIR/assets/configbackup.js" <<'WEBMON_FILE_EOF'
 // Switch/router configuration backups in host Details (admins only).
@@ -8928,6 +8894,32 @@ async function renderLicencePanel() {
     catch (err) { setMsg(document.getElementById('licence-msg'), err.message, false); }
   });
 }
+WEBMON_FILE_EOF
+
+mkdir -p "$(dirname "$APP_DIR/assets/maker-mark.svg")"
+cat > "$APP_DIR/assets/maker-mark.svg" <<'WEBMON_FILE_EOF'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Treeline Software">
+  <title>Treeline Software</title>
+  <circle cx="28" cy="28" r="15.5" fill="#F2A93B"/>
+  <g fill="#1B2B28">
+    <!-- tapered trunk, slightly leaning -->
+    <path d="M26.2 3c.5 0 .8.4.8 1l1.6 54.6c0 1-.7 1.6-1.7 1.6h-1.8c-1 0-1.6-.6-1.6-1.6L25.4 4c0-.6.3-1 .8-1z"/>
+    <!-- top tuft -->
+    <path d="M26.4 6.5c2-.9 4.4-1 6.2-.3-2 .1-3.8.7-5.6 1.6z"/>
+    <path d="M25.8 8.4c-1.4-.6-2.8-.6-4 0 1.2-1.2 2.6-1.6 4.1-1.3z"/>
+    <!-- tiers: ragged clumps blown to the right -->
+    <path d="M26.6 12.2c2.6-1.8 6.2-2.2 9.2-1.2-1.4.2-2.6.6-3.6 1.1 1.8-.1 3.4.3 4.6 1-3.3-.3-6.6.2-9.7 1.6z"/>
+    <path d="M25.9 14.2c-1.8-.9-3.8-1-5.6-.3 1.6-1.6 3.8-2.1 5.8-1.6z"/>
+    <path d="M26.8 18.6c3.8-2.2 8.6-2.8 12.8-1.4-1.8.2-3.4.7-4.8 1.4 2.6 0 5 .6 6.8 1.6-4.8-.6-9.6 0-14.2 1.8z"/>
+    <path d="M26 21.4c-2.8-1-5.8-.8-8.2.4 2.2-2.4 5.4-3.2 8.4-2.6z"/>
+    <path d="M27 26.6c4.6-2.4 10.6-3 15.8-1.4-2.2.2-4.2.8-6 1.6 3.4.1 6.6.9 9 2.2-6-.8-12-.3-17.8 1.8z"/>
+    <path d="M26.1 29.4c-3.6-.9-7.4-.4-10.4 1.2 2.8-3 7-4 10.6-3.2z"/>
+    <path d="M27.2 34.8c4-1.8 9-2.2 13.2-.8-1.8.2-3.4.6-4.8 1.2 2.6.2 5 .9 6.8 1.9-5-.6-10-.2-14.8 1.4z"/>
+    <path d="M26.3 37.6c-2.8-.6-5.6-.2-8 1 2.2-2.4 5.2-3.2 8.2-2.8z"/>
+    <path d="M27.4 42.4c2.8-1.2 6.2-1.4 9.2-.4-1.2.2-2.4.5-3.4 1 1.8.2 3.4.7 4.6 1.4-3.6-.4-7.2 0-10.4 1z"/>
+    <path d="M26.5 45.4c-1.8-.3-3.6 0-5.2.8 1.4-1.6 3.4-2.2 5.3-2z"/>
+  </g>
+</svg>
 WEBMON_FILE_EOF
 
 mkdir -p "$(dirname "$APP_DIR/assets/nas.js")"
@@ -14300,7 +14292,7 @@ header .icon-btn.active { background: var(--accent-soft); border-color: var(--ac
 /* Maker credit: sign-in page and the bottom of the Settings menu */
 .login-maker { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 0.8rem; color: var(--muted); text-decoration: none; }
 .login-maker:hover { color: var(--text); }
-.login-maker img, .settings-maker img { border-radius: 4px; background: #fff; padding: 1px; }
+.login-maker img, .settings-maker img { border-radius: 50%; background: #fff; padding: 2px; flex: none; }
 .settings-maker { display: flex; align-items: center; gap: 10px; margin: 18px 10px 6px; padding-top: 14px; border-top: 1px solid var(--panel-border); font-size: 0.75rem; line-height: 1.35; color: var(--muted); text-decoration: none; }
 .settings-maker:hover { color: var(--accent); }
 @media (max-width: 760px) { .settings-maker { display: none; } }

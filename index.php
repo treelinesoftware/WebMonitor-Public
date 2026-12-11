@@ -20,7 +20,7 @@ $user = require_login_page();
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=62" />
+<link rel="stylesheet" href="assets/style.css?v=63" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body class="role-<?= $user['role'] === 'admin' ? 'admin' : 'viewer' ?> cols-<?= htmlspecialchars($user['prefs']['columns'], ENT_QUOTES) ?>">
@@ -314,7 +314,7 @@ $user = require_login_page();
           <button type="button" class="settings-nav-item" data-panel="homeassistant" data-desc="Link WebMonitor to Home Assistant.">Home Assistant</button>
         </div>
         <a class="settings-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
-          <img src="assets/brand-logo.jpg" alt="" width="20" height="23" />
+          <img src="assets/maker-mark.svg" alt="" width="22" height="22" />
           <span>WebMonitor <?= htmlspecialchars(app_version(), ENT_QUOTES) ?><br />by Treeline Software</span>
         </a>
       </nav>

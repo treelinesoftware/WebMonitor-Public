@@ -37,7 +37,7 @@ function h(string $s): string {
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=9" />
+<link rel="stylesheet" href="assets/style.css?v=10" />
 </head>
 <body class="login-page">
 <main class="login-box">
@@ -63,7 +63,7 @@ function h(string $s): string {
   </form>
 <?php endif; ?>
   <a class="login-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
-    <img src="assets/brand-logo.jpg" alt="" width="22" height="25" /> by Treeline Software
+    <img src="assets/maker-mark.svg" alt="" width="24" height="24" /> by Treeline Software
   </a>
 </main>
 </body>

@@ -2172,7 +2172,7 @@ header .icon-btn.active { background: var(--accent-soft); border-color: var(--ac
 /* Maker credit: sign-in page and the bottom of the Settings menu */
 .login-maker { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 0.8rem; color: var(--muted); text-decoration: none; }
 .login-maker:hover { color: var(--text); }
-.login-maker img, .settings-maker img { border-radius: 4px; background: #fff; padding: 1px; }
+.login-maker img, .settings-maker img { border-radius: 50%; background: #fff; padding: 2px; flex: none; }
 .settings-maker { display: flex; align-items: center; gap: 10px; margin: 18px 10px 6px; padding-top: 14px; border-top: 1px solid var(--panel-border); font-size: 0.75rem; line-height: 1.35; color: var(--muted); text-decoration: none; }
 .settings-maker:hover { color: var(--accent); }
 @media (max-width: 760px) { .settings-maker { display: none; } }
