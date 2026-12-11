@@ -9,6 +9,10 @@ anywhere with Docker.
 **Help:** the guides in [docs/](docs/README.md) are also built into the
 dashboard (the **?** button at the top right).
 
+**Tour:** new to WebMonitor? [Take the animated tour](https://treelinesoftware.ca/software/webmonitor-tour/)
+of every screen, about two minutes. It's also under **Take the tour** in the
+dashboard's Help.
+
 ## Features
 
 **Monitoring**
