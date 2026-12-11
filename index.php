@@ -20,7 +20,7 @@ $user = require_login_page();
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=61" />
+<link rel="stylesheet" href="assets/style.css?v=62" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body class="role-<?= $user['role'] === 'admin' ? 'admin' : 'viewer' ?> cols-<?= htmlspecialchars($user['prefs']['columns'], ENT_QUOTES) ?>">
@@ -299,6 +299,7 @@ $user = require_login_page();
         </div>
         <div class="settings-nav-group admin-only">
           <div class="settings-nav-label">Pro</div>
+          <button type="button" class="settings-nav-item" data-panel="licence" data-desc="Your Treeline subscription: install or renew the licence for WebMonitor and the AI Helpdesk.">Licence</button>
           <button type="button" class="settings-nav-item" data-panel="pro" data-desc="Unlock WebMonitor Pro and choose which Pro features are on.">WebMonitor Pro</button>
 <?php if (pro_feature('changes')): ?>
           <button type="button" class="settings-nav-item" data-panel="changes" data-desc="Change records, the change email list and optional approval.">Change management</button>
@@ -312,6 +313,10 @@ $user = require_login_page();
           <button type="button" class="settings-nav-item" data-panel="users" data-desc="Who can sign in, and whether they can change things or only look.">Users</button>
           <button type="button" class="settings-nav-item" data-panel="homeassistant" data-desc="Link WebMonitor to Home Assistant.">Home Assistant</button>
         </div>
+        <a class="settings-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
+          <img src="assets/brand-logo.jpg" alt="" width="20" height="23" />
+          <span>WebMonitor <?= htmlspecialchars(app_version(), ENT_QUOTES) ?><br />by Treeline Software</span>
+        </a>
       </nav>
     </aside>
     <div class="settings-main">
@@ -459,6 +464,9 @@ $user = require_login_page();
     </section>
 
 <?php pro_view('settings-changes', 'changes'); ?>
+    <section class="settings-panel admin-only hidden" data-panel="licence">
+      <div id="licence-status" class="settings-raw"></div>
+    </section>
     <section class="settings-panel admin-only hidden" data-panel="pro">
       <div id="pro-status" class="settings-raw"></div>
     </section>
@@ -644,7 +652,8 @@ $user = require_login_page();
 <script src="assets/topology.js?v=46"></script>
 <script src="assets/nas.js?v=48"></script>
 <script src="assets/history.js?v=45"></script>
-<script src="assets/settings.js?v=56"></script>
+<script src="assets/settings.js?v=57"></script>
+<script src="assets/licence.js?v=1"></script>
 <script src="assets/updates.js?v=56"></script>
 <script src="assets/configbackup.js?v=45"></script>
 <script src="assets/portmap.js?v=45"></script>

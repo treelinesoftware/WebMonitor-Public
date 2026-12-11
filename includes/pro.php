@@ -55,6 +55,8 @@ function pro_unlocked(): bool {
     if ($u !== null) return $u;
     if (!pro_available()) return $u = false;
     require_once PRO_DIR . '/pro.php';
+    require_once __DIR__ . '/subscription.php';   // shared subscription licence (WebMonitor + AI Helpdesk)
+    if (subscription_has('webmonitor_pro')) return $u = true;
     $state = pro_state();
     return $u = isset($state['token']) && function_exists('pro_check_token') && pro_check_token((string) $state['token']);
 }

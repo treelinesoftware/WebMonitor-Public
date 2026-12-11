@@ -360,7 +360,7 @@ $user = require_login_page();
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=61" />
+<link rel="stylesheet" href="assets/style.css?v=62" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body class="role-<?= $user['role'] === 'admin' ? 'admin' : 'viewer' ?> cols-<?= htmlspecialchars($user['prefs']['columns'], ENT_QUOTES) ?>">
@@ -639,6 +639,7 @@ $user = require_login_page();
         </div>
         <div class="settings-nav-group admin-only">
           <div class="settings-nav-label">Pro</div>
+          <button type="button" class="settings-nav-item" data-panel="licence" data-desc="Your Treeline subscription: install or renew the licence for WebMonitor and the AI Helpdesk.">Licence</button>
           <button type="button" class="settings-nav-item" data-panel="pro" data-desc="Unlock WebMonitor Pro and choose which Pro features are on.">WebMonitor Pro</button>
 <?php if (pro_feature('changes')): ?>
           <button type="button" class="settings-nav-item" data-panel="changes" data-desc="Change records, the change email list and optional approval.">Change management</button>
@@ -652,6 +653,10 @@ $user = require_login_page();
           <button type="button" class="settings-nav-item" data-panel="users" data-desc="Who can sign in, and whether they can change things or only look.">Users</button>
           <button type="button" class="settings-nav-item" data-panel="homeassistant" data-desc="Link WebMonitor to Home Assistant.">Home Assistant</button>
         </div>
+        <a class="settings-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
+          <img src="assets/brand-logo.jpg" alt="" width="20" height="23" />
+          <span>WebMonitor <?= htmlspecialchars(app_version(), ENT_QUOTES) ?><br />by Treeline Software</span>
+        </a>
       </nav>
     </aside>
     <div class="settings-main">
@@ -799,6 +804,9 @@ $user = require_login_page();
     </section>
 
 <?php pro_view('settings-changes', 'changes'); ?>
+    <section class="settings-panel admin-only hidden" data-panel="licence">
+      <div id="licence-status" class="settings-raw"></div>
+    </section>
     <section class="settings-panel admin-only hidden" data-panel="pro">
       <div id="pro-status" class="settings-raw"></div>
     </section>
@@ -984,7 +992,8 @@ $user = require_login_page();
 <script src="assets/topology.js?v=46"></script>
 <script src="assets/nas.js?v=48"></script>
 <script src="assets/history.js?v=45"></script>
-<script src="assets/settings.js?v=56"></script>
+<script src="assets/settings.js?v=57"></script>
+<script src="assets/licence.js?v=1"></script>
 <script src="assets/updates.js?v=56"></script>
 <script src="assets/configbackup.js?v=45"></script>
 <script src="assets/portmap.js?v=45"></script>
@@ -1045,7 +1054,7 @@ function h(string $s): string {
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="assets/style.css?v=8" />
+<link rel="stylesheet" href="assets/style.css?v=9" />
 </head>
 <body class="login-page">
 <main class="login-box">
@@ -1070,6 +1079,9 @@ function h(string $s): string {
     <button type="submit">Sign in</button>
   </form>
 <?php endif; ?>
+  <a class="login-maker" href="https://treelinesoftware.ca" target="_blank" rel="noopener">
+    <img src="assets/brand-logo.jpg" alt="" width="22" height="25" /> by Treeline Software
+  </a>
 </main>
 </body>
 </html>
@@ -4323,6 +4335,63 @@ if ($method === 'DELETE') {
 
 http_response_code(405);
 echo json_encode(['error' => 'method not allowed']);
+WEBMON_FILE_EOF
+
+mkdir -p "$(dirname "$APP_DIR/api/licence.php")"
+cat > "$APP_DIR/api/licence.php" <<'WEBMON_FILE_EOF'
+<?php
+// Treeline licence (Settings -> Licence). Admins only.
+//   GET               -> status, customer, expiry, features, this installation's ID
+//   PUT {text}        -> install a licence block
+//   DELETE            -> remove the licence (the Pro password unlock, if used, is unaffected)
+require_once __DIR__ . '/../includes/pro.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/subscription.php';
+header('Content-Type: application/json');
+$me = require_api_auth('admin');
+
+function fail(int $code, string $msg): void {
+    http_response_code($code);
+    echo json_encode(['error' => $msg]);
+    exit;
+}
+
+$method = $_SERVER['REQUEST_METHOD'];
+if ($method === 'PUT') {
+    $text = (string) ((json_decode(file_get_contents('php://input'), true) ?? [])['text'] ?? '');
+    [$ok, $msg] = subscription_install($text);
+    if (!$ok) fail(400, $msg);
+    [$p] = subscription_parse($text);
+    audit_log('licence.install', 'Installed Treeline licence', $p['lid'] ?? null,
+              ['customer' => $p['customer'] ?? null, 'edition' => $p['edition'] ?? null, 'expires' => $p['expires'] ?? null],
+              'ok', $me);
+    echo json_encode(['ok' => true, 'message' => $msg, 'reload' => true]);
+    exit;
+}
+if ($method === 'DELETE') {
+    [$p] = subscription_licence();
+    subscription_remove();
+    audit_log('licence.remove', 'Removed Treeline licence', $p['lid'] ?? null, null, 'ok', $me);
+    echo json_encode(['ok' => true, 'reload' => true]);
+    exit;
+}
+if ($method !== 'GET') fail(405, 'method not allowed');
+
+[$p, $status, $msg] = subscription_licence();
+echo json_encode([
+    'status' => $status,                 // none | valid | grace | expired | wrong_install | invalid
+    'message' => $msg,
+    'install_id' => pro_install_id(),
+    'pro_installed' => pro_available(),
+    'customer' => $p['customer'] ?? null,
+    'email' => $p['email'] ?? null,
+    'edition' => $p['edition'] ?? null,
+    'expires' => $p['expires'] ?? null,
+    'lid' => $p['lid'] ?? null,
+    'features' => $p['features'] ?? [],
+    'webmonitor_pro' => subscription_has('webmonitor_pro'),
+    'upgrade_url' => 'https://treelinesoftware.ca',
+]);
 WEBMON_FILE_EOF
 
 mkdir -p "$(dirname "$APP_DIR/api/locations.php")"
@@ -7671,6 +7740,40 @@ yAcZqJrIQ+CtXHWOvx+4L9g3xWYH36FAPU1BzcrxDYoPwz8liP/O/wEF5IS/Sw7VOQAAAABJRU5E
 rkJggg==
 WEBMON_FILE_EOF
 
+mkdir -p "$(dirname "$APP_DIR/assets/brand-logo.jpg")"
+base64 -d > "$APP_DIR/assets/brand-logo.jpg" <<'WEBMON_FILE_EOF'
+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
+CgUH/9k=
+WEBMON_FILE_EOF
+
 mkdir -p "$(dirname "$APP_DIR/assets/configbackup.js")"
 cat > "$APP_DIR/assets/configbackup.js" <<'WEBMON_FILE_EOF'
 // Switch/router configuration backups in host Details (admins only).
@@ -8747,6 +8850,82 @@ function renderHistory(series) {
         },
       },
     }));
+  });
+}
+WEBMON_FILE_EOF
+
+mkdir -p "$(dirname "$APP_DIR/assets/licence.js")"
+cat > "$APP_DIR/assets/licence.js" <<'WEBMON_FILE_EOF'
+// ---- Treeline licence (Settings -> Licence) ----
+// One subscription covers WebMonitor and the AI Helpdesk. Customers send the installation ID with
+// their order and paste the licence block they receive here. Verified offline on the server.
+
+const LICENCE_STATUS = {
+  none: 'No licence installed',
+  valid: 'Licence active',
+  grace: 'Expired - grace period',
+  expired: 'Expired',
+  wrong_install: 'For a different installation',
+  invalid: 'Not valid',
+};
+
+async function renderLicencePanel() {
+  const box = document.getElementById('licence-status');
+  let L;
+  try { L = await jsonApi('api/licence.php', 'GET'); }
+  catch (err) { box.innerHTML = `<p class="warn-text">${escapeHtml(err.message)}</p>`; return; }
+
+  const ok = L.status === 'valid' || L.status === 'grace';
+  const details = L.customer ? `
+      <p>Licensed to <b>${escapeHtml(L.customer)}</b>${L.email ? ' · ' + escapeHtml(L.email) : ''}</p>
+      <p class="hint">Edition: ${escapeHtml(L.edition || '-')} · Expires: ${escapeHtml(L.expires || 'never')} · Licence ${escapeHtml(L.lid || '')}</p>` : '';
+  const proNote = L.webmonitor_pro && !L.pro_installed
+    ? '<p class="warn-text small">This licence includes WebMonitor Pro, but the Pro edition is not installed on this server. Install it to use the Pro features.</p>'
+    : L.webmonitor_pro ? '<p class="hint">WebMonitor Pro is unlocked by this licence. Choose which Pro features are on under <b>WebMonitor Pro</b>.</p>' : '';
+
+  box.innerHTML = `
+    <div class="settings-card">
+      <h3>${escapeHtml(LICENCE_STATUS[L.status] || L.status)}</h3>
+      ${L.message ? `<p class="${ok ? 'hint' : 'warn-text small'}">${escapeHtml(L.message)}</p>` : ''}
+      ${details}
+      ${proNote}
+      ${L.status !== 'none' ? '<div class="settings-form inline"><button type="button" class="section-btn" id="licence-remove">Remove licence</button></div>' : ''}
+    </div>
+    <div class="settings-card">
+      <h3>Install a licence</h3>
+      <p class="hint">Subscriptions come from Treeline Software and cover WebMonitor and the AI Helpdesk.
+        Send this installation ID with your order, then paste the licence block you receive.</p>
+      <div class="settings-form inline">
+        <code id="licence-iid">${escapeHtml(L.install_id)}</code>
+        <button type="button" class="section-btn" id="licence-copy">Copy</button>
+      </div>
+      <form id="licence-form" class="settings-form">
+        <textarea id="licence-text" rows="8" spellcheck="false" required
+          placeholder="-----BEGIN TREELINE LICENCE-----" style="width:100%;font-family:ui-monospace,monospace;font-size:12px"></textarea>
+        <div class="settings-form inline">
+          <button type="submit" class="primary-btn">Install licence</button>
+          <span class="form-msg" id="licence-msg"></span>
+        </div>
+      </form>
+      <p class="hint">Get a subscription at <a href="${escapeHtml(L.upgrade_url)}" target="_blank" rel="noopener">treelinesoftware.ca</a>.</p>
+    </div>`;
+
+  document.getElementById('licence-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(L.install_id); setMsg(document.getElementById('licence-msg'), 'Installation ID copied'); }
+    catch (e) { setMsg(document.getElementById('licence-msg'), 'Select the ID and copy it', false); }
+  });
+  document.getElementById('licence-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = document.getElementById('licence-msg');
+    try {
+      await jsonApi('api/licence.php', 'PUT', { text: document.getElementById('licence-text').value });
+      reloadToSettings('licence');   // Pro tabs may appear
+    } catch (err) { setMsg(msg, err.message, false); }
+  });
+  document.getElementById('licence-remove')?.addEventListener('click', async () => {
+    if (!confirm('Remove the licence? Features it unlocks switch off. Nothing is deleted, and you can paste it again later.')) return;
+    try { await jsonApi('api/licence.php', 'DELETE'); reloadToSettings('licence'); }
+    catch (err) { setMsg(document.getElementById('licence-msg'), err.message, false); }
   });
 }
 WEBMON_FILE_EOF
@@ -11022,6 +11201,7 @@ function showSettingsPanel(name) {
   if (name === 'changes' && typeof loadChangeSettings === 'function') loadChangeSettings();   // changes.js (Pro)
   if (name === 'remote' && typeof loadRemoteSettings === 'function') loadRemoteSettings();     // remote.js (Pro)
   if (name === 'pro') renderProPanel();
+  if (name === 'licence' && typeof renderLicencePanel === 'function') renderLicencePanel();   // licence.js
   if (name === 'homeassistant') loadHomeAssistant();
 }
 
@@ -14116,6 +14296,14 @@ header .icon-btn.active { background: var(--accent-soft); border-color: var(--ac
 }
 @media (max-width: 600px) { .remote-edit-row { grid-template-columns: 1fr 80px; } .remote-edit-row .re-user, .remote-edit-row .re-url { grid-column: 1 / -1; } }
 .settings-form label.pro-feature { flex-direction: row; align-items: flex-start; color: var(--text); font-size: inherit; }
+
+/* Maker credit: sign-in page and the bottom of the Settings menu */
+.login-maker { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 0.8rem; color: var(--muted); text-decoration: none; }
+.login-maker:hover { color: var(--text); }
+.login-maker img, .settings-maker img { border-radius: 4px; background: #fff; padding: 1px; }
+.settings-maker { display: flex; align-items: center; gap: 10px; margin: 18px 10px 6px; padding-top: 14px; border-top: 1px solid var(--panel-border); font-size: 0.75rem; line-height: 1.35; color: var(--muted); text-decoration: none; }
+.settings-maker:hover { color: var(--accent); }
+@media (max-width: 760px) { .settings-maker { display: none; } }
 WEBMON_FILE_EOF
 
 mkdir -p "$(dirname "$APP_DIR/assets/topology.js")"
@@ -24617,6 +24805,8 @@ function pro_unlocked(): bool {
     if ($u !== null) return $u;
     if (!pro_available()) return $u = false;
     require_once PRO_DIR . '/pro.php';
+    require_once __DIR__ . '/subscription.php';   // shared subscription licence (WebMonitor + AI Helpdesk)
+    if (subscription_has('webmonitor_pro')) return $u = true;
     $state = pro_state();
     return $u = isset($state['token']) && function_exists('pro_check_token') && pro_check_token((string) $state['token']);
 }
@@ -26190,6 +26380,102 @@ function speedtest_problems(callable $add, array &$frozenHosts): void {
                 strtolower($label), $vals[0], $vals[1], $min));
         }
     }
+}
+WEBMON_FILE_EOF
+
+mkdir -p "$(dirname "$APP_DIR/includes/subscription.php")"
+cat > "$APP_DIR/includes/subscription.php" <<'WEBMON_FILE_EOF'
+<?php
+/**
+ * Treeline licence check for WebMonitor (copy to includes/subscription.php).
+ *
+ * Accepts the same signed licence block as the AI Helpdesk, so one subscription covers both products.
+ * Verification is offline (ECDSA P-256 / SHA-256 via openssl_verify) against the public key below.
+ *
+ * Hook into includes/pro.php, inside pro_unlocked(), before the token check:
+ *     require_once __DIR__ . '/subscription.php';
+ *     if (pro_available() && subscription_has('webmonitor_pro')) return $u = true;
+ * The password unlock keeps working, so existing Pro customers are unaffected.
+ * The licence block is stored in settings k='subscription_licence'.
+ */
+
+const SUBSCRIPTION_PUBLIC_KEY = <<<'PEM'
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEFYOB0vwoBJE7N5DikJPA/ayTP954
+qcQTw5DqyGUYGF51kaEcjUpSmgBcYWavQVWZmBIcBkvjOlj4nVZu19FsKQ==
+-----END PUBLIC KEY-----
+PEM;
+const SUBSCRIPTION_GRACE_DAYS = 14;
+
+function subscription_b64url_decode(string $s): string|false {
+    return base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true);
+}
+
+/** Raw ECDSA signature (r||s, 64 bytes) -> DER, which openssl_verify expects. Python's cryptography emits DER already. */
+function subscription_sig_der(string $sig): string {
+    if (strlen($sig) !== 64) return $sig;
+    $int = function (string $x): string {
+        $x = ltrim($x, "\0");
+        if ($x === '' || ord($x[0]) & 0x80) $x = "\0" . $x;
+        return "\x02" . chr(strlen($x)) . $x;
+    };
+    $seq = $int(substr($sig, 0, 32)) . $int(substr($sig, 32));
+    return "\x30" . chr(strlen($seq)) . $seq;
+}
+
+/** Verify a licence block. Returns [payload|null, status, message]; status: valid|grace|expired|wrong_install|invalid. */
+function subscription_parse(string $text, ?string $installId = null): array {
+    if (!preg_match('/-----BEGIN TREELINE LICENCE-----(.*?)-----END TREELINE LICENCE-----/s', $text, $m))
+        return [null, 'invalid', 'Paste the whole licence block.'];
+    $parts = explode('.', preg_replace('/\s+/', '', $m[1]));
+    if (count($parts) !== 2) return [null, 'invalid', 'The licence block is damaged.'];
+    [$body, $sig] = [subscription_b64url_decode($parts[0]), subscription_b64url_decode($parts[1])];
+    if ($body === false || $sig === false) return [null, 'invalid', 'The licence block is damaged.'];
+    if (openssl_verify($body, subscription_sig_der($sig), SUBSCRIPTION_PUBLIC_KEY, OPENSSL_ALGO_SHA256) !== 1)
+        return [null, 'invalid', 'Signature check failed: not issued by Treeline, or changed.'];
+    $p = json_decode($body, true);
+    if (!is_array($p) || !in_array('webmonitor', $p['products'] ?? [], true))
+        return [null, 'invalid', 'This licence does not cover WebMonitor.'];
+    if (!empty($p['install_id']) && $installId !== null && !hash_equals((string) $p['install_id'], $installId))
+        return [$p, 'wrong_install', 'This licence was issued for a different installation.'];
+    if (!empty($p['expires'])) {
+        $days = (int) floor((strtotime($p['expires'] . ' 00:00:00 UTC') - strtotime(gmdate('Y-m-d') . ' 00:00:00 UTC')) / 86400);
+        if ($days < -SUBSCRIPTION_GRACE_DAYS) return [$p, 'expired', "Expired on {$p['expires']}."];
+        if ($days < 0) return [$p, 'grace', "Expired on {$p['expires']}; renew within " . (SUBSCRIPTION_GRACE_DAYS + $days) . ' days.'];
+    }
+    return [$p, 'valid', ''];
+}
+
+/** The installed licence, verified once per request. */
+function subscription_licence(): array {
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    $text = '';
+    try {
+        $text = (string) db()->query("SELECT v FROM settings WHERE k = 'subscription_licence'")->fetchColumn();
+    } catch (Throwable $e) { /* settings table not ready */ }
+    if ($text === '') return $cache = [null, 'none', ''];
+    // WebMonitor's own install id: licences issued for the helpdesk's install id are bound there instead,
+    // so a combined licence should be issued without --install-id, or one per product.
+    return $cache = subscription_parse($text, function_exists('pro_install_id') ? pro_install_id() : null);
+}
+
+function subscription_has(string $feature): bool {
+    [$p, $status] = subscription_licence();
+    return $p !== null && in_array($status, ['valid', 'grace'], true) && in_array($feature, $p['features'] ?? [], true);
+}
+
+/** Store a pasted licence after checking it. Returns [ok, message]. */
+function subscription_install(string $text): array {
+    [$p, $status, $msg] = subscription_parse($text, function_exists('pro_install_id') ? pro_install_id() : null);
+    if (!in_array($status, ['valid', 'grace'], true)) return [false, $msg];
+    db()->prepare("INSERT INTO settings (k, v) VALUES ('subscription_licence', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")
+        ->execute([trim($text)]);
+    return [true, 'Licensed to ' . ($p['customer'] ?? '?') . ($p['expires'] ? " until {$p['expires']}" : '')];
+}
+
+function subscription_remove(): void {
+    db()->prepare("DELETE FROM settings WHERE k = 'subscription_licence'")->execute();
 }
 WEBMON_FILE_EOF
 

@@ -64,6 +64,7 @@ function showSettingsPanel(name) {
   if (name === 'changes' && typeof loadChangeSettings === 'function') loadChangeSettings();   // changes.js (Pro)
   if (name === 'remote' && typeof loadRemoteSettings === 'function') loadRemoteSettings();     // remote.js (Pro)
   if (name === 'pro') renderProPanel();
+  if (name === 'licence' && typeof renderLicencePanel === 'function') renderLicencePanel();   // licence.js
   if (name === 'homeassistant') loadHomeAssistant();
 }
 
