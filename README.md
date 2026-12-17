@@ -201,4 +201,4 @@ deploy/       Rocky Linux install/upgrade scripts, their builder, and tests
 
 ## License
 
-MIT. See [LICENSE](LICENSE). WebMonitor Pro is a separate add-on and is not part of this repository.
+[PolyForm Noncommercial 1.0.0](LICENSE): free to use, change and share for any noncommercial purpose. Commercial use, including selling it, needs permission from [Treeline Software](https://treelinesoftware.ca/#contact). WebMonitor Pro is a separate add-on and is not part of this repository.

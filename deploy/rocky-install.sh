@@ -17387,7 +17387,7 @@ mkdir -p "$(dirname "$APP_DIR/docs/pro.md")"
 cat > "$APP_DIR/docs/pro.md" <<'WEBMON_FILE_EOF'
 # WebMonitor Pro
 
-WebMonitor is free and open source. **WebMonitor Pro** is an add-on with
+WebMonitor is free for noncommercial use. **WebMonitor Pro** is an add-on with
 features aimed at businesses. Without it, those features don't appear and
 everything else works the same.
 
@@ -24809,7 +24809,7 @@ require_once __DIR__ . '/db.php';
 
 /**
  * WebMonitor Pro: optional features that live in pro/ (not part of the
- * open-source release). This file is the only link between the core and
+ * public release). This file is the only link between the core and
  * pro/:
  *
  *   pro_available()      pro/ is installed

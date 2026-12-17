@@ -3,7 +3,7 @@ require_once __DIR__ . '/db.php';
 
 /**
  * WebMonitor Pro: optional features that live in pro/ (not part of the
- * open-source release). This file is the only link between the core and
+ * public release). This file is the only link between the core and
  * pro/:
  *
  *   pro_available()      pro/ is installed

@@ -1,6 +1,6 @@
 # WebMonitor Pro
 
-WebMonitor is free and open source. **WebMonitor Pro** is an add-on with
+WebMonitor is free for noncommercial use. **WebMonitor Pro** is an add-on with
 features aimed at businesses. Without it, those features don't appear and
 everything else works the same.
 
